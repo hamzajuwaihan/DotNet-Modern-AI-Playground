@@ -1,0 +1,23 @@
+﻿services:
+  personaldocumentintelligencebe:
+    image: personaldocumentintelligencebe
+    build:
+      context: .
+      dockerfile: PersonalDocumentIntelligenceBE/Dockerfile
+    ports:
+      - "5000:5000" # Map host 5000 to container 5000
+      - "5001:5001" # For HTTPS if you're using it
+    environment:
+      - ASPNETCORE_URLS=http://+:5000 # Force the app to listen on port 5000
+      - AI_ENDPOINT=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  vectordb:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333" # HTTP
+      - "6334:6334" # gRPC (The one causing the error)
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334 # Force gRPC to listen here
+    volumes:
+      - ./qdrant_data:/qdrant/storage
